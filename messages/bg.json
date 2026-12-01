@@ -344,7 +344,8 @@
     "privacy": "Политика за Поверителност",
     "terms": "Общи Условия",
     "returns": "Доставка и Връщане",
-    "rights": "Всички права запазени."
+    "rights": "Всички права запазени.",
+    "brandOwner": "Mura Homes е марка на UAB Asversa"
   },
   "seo": {
     "notFoundTitle": "Страницата не е намерена | MuraHomes",
@@ -611,5 +612,14 @@
       "downloadInvoice": "Изтегляне на фактура",
       "questionsNote": "Ако имате въпроси, моля свържете се с нас на info@mura-homes.com"
     }
+  },
+  "holiday": {
+    "bannerTitle": "КОЛЕДНА РАЗПРОДАЖБА",
+    "bannerText": "-30% в целия сайт — Отстъпката е приложена автоматично",
+    "bannerCta": "ПАЗАРУВАЙ СЕГА",
+    "badge": "-30%",
+    "discountLabel": "Празнична отстъпка (-30%)",
+    "saveAmount": "Спестявате {amount}",
+    "closeBanner": "Затвори банера"
   }
 }

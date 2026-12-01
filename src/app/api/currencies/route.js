@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { requireAdmin } from '@/lib/adminAuth';
 import { CURRENCY_METADATA, DEFAULT_EXCHANGE_RATES } from '@/lib/currency/currency-service';
 
 // In-memory runtime cache for currency settings
@@ -33,6 +34,9 @@ export async function GET() {
  */
 export async function PUT(request) {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
     const body = await request.json();
     const { baseCurrency, rates, enabledCurrencies, roundingStrategy } = body;
 

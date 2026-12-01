@@ -51,7 +51,9 @@ export default function CartDrawer({ open, setOpen }) {
             ) : (
               cart.map((item) => {
                 const itemPriceInfo = resolvePrice(item);
-                const itemUnitPrice = itemPriceInfo.price || item.price;
+                const itemUnitPrice = itemPriceInfo.price;
+                const itemOriginalPrice = itemPriceInfo.originalPrice;
+                const itemHasDiscount = itemPriceInfo.hasDiscount;
                 return (
                   <div key={item.id} className="group relative flex gap-4 animate-in fade-in slide-in-from-right-4 duration-300">
                     <div className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl border border-border bg-secondary/30 relative">
@@ -83,7 +85,14 @@ export default function CartDrawer({ open, setOpen }) {
                           </div>
                         </div>
                         <div className="text-right">
-                          <p className="text-sm font-semibold text-foreground">{formatPrice(itemUnitPrice * item.quantity)}</p>
+                          <p className={`text-sm font-semibold ${itemHasDiscount ? 'text-[#8b1322]' : 'text-foreground'}`}>
+                            {formatPrice(itemUnitPrice * item.quantity)}
+                          </p>
+                          {itemHasDiscount && (
+                            <p className="text-[11px] text-muted-foreground line-through">
+                              {formatPrice(itemOriginalPrice * item.quantity)}
+                            </p>
+                          )}
                           {item.quantity > 1 && <p className="text-[10px] text-muted-foreground">{formatPrice(itemUnitPrice)} c/u</p>}
                         </div>
                       </div>
@@ -94,15 +103,24 @@ export default function CartDrawer({ open, setOpen }) {
             )}
           </div>
 
-          {cart.length > 0 && (
-            <SheetFooter className="p-6 border-t border-border bg-white mt-auto block">
-              <div className="space-y-4">
-                <div className="flex justify-between items-baseline">
-                  <span className="text-xs font-light uppercase tracking-widest text-muted-foreground">{t('cart.subtotal')}</span>
-                  <span className="text-xl font-medium text-foreground">
-                    {formatPrice(cart.reduce((sum, item) => sum + ((resolvePrice(item).price || item.price || 0) * item.quantity), 0))}
-                  </span>
-                </div>
+          {cart.length > 0 && (() => {
+            const subtotal = cart.reduce((sum, item) => sum + (resolvePrice(item).price * item.quantity), 0);
+            const totalSavings = cart.reduce((sum, item) => sum + (resolvePrice(item).savings * item.quantity), 0);
+            return (
+              <SheetFooter className="p-6 border-t border-border bg-white mt-auto block">
+                <div className="space-y-4">
+                  {totalSavings > 0 && (
+                    <div className="flex justify-between items-center text-xs text-[#7f1220] bg-[#7f1220]/5 px-3 py-1.5 rounded-lg font-medium">
+                      <span>{t('holiday.discountLabel') || 'Holiday Discount (-30%)'}</span>
+                      <span>-{formatPrice(totalSavings)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between items-baseline">
+                    <span className="text-xs font-light uppercase tracking-widest text-muted-foreground">{t('cart.subtotal')}</span>
+                    <span className="text-xl font-medium text-foreground">
+                      {formatPrice(subtotal)}
+                    </span>
+                  </div>
                 <p className="text-[10px] text-muted-foreground italic leading-relaxed">{t('cart.taxShippingNote')}</p>
                 <div className="grid grid-cols-1 gap-3 pt-2">
                   <button onClick={handleCheckout} className="w-full bg-black text-white py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-black/80 transition-all flex items-center justify-center gap-2 group shadow-md active:scale-[0.99]">
@@ -125,9 +143,10 @@ export default function CartDrawer({ open, setOpen }) {
                     {t('common.close')}
                   </button>
                 </div>
-              </div>
-            </SheetFooter>
-          )}
+                </div>
+              </SheetFooter>
+            );
+          })()}
         </SheetContent>
       </Sheet>
 

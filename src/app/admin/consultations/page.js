@@ -224,6 +224,14 @@ export default function AdminConsultationsPage() {
                   const orderCurrency = (inquiry.currency || 'EUR').toUpperCase();
                   const orderLocale = inquiry.locale || 'es';
                   const formattedTotal = formatPrice(inquiry.totalPrice, orderCurrency, orderLocale);
+                  const itemsList = Array.isArray(inquiry.items) ? inquiry.items : [];
+                  const originalOrderTotal = itemsList.reduce(
+                    (sum, item) => sum + ((item.originalUnitPriceSnapshot || item.unitPriceSnapshot || item.price || 0) * (item.quantity || 1)),
+                    0
+                  );
+                  const orderDiscountSavings = Math.max(0, Math.round((originalOrderTotal - (inquiry.totalPrice || 0)) * 100) / 100);
+                  const discountRates = [...new Set(itemsList.map((i) => i.discountPercentSnapshot).filter((r) => typeof r === 'number' && r > 0))];
+                  const discountRateLabel = discountRates.length > 0 ? discountRates.map((r) => `-${r}%`).join(', ') : null;
 
                   return (
                     <React.Fragment key={inquiry.id}>
@@ -277,9 +285,21 @@ export default function AdminConsultationsPage() {
                             <span className="font-serif text-base font-semibold text-foreground">
                               {formattedTotal}
                             </span>
-                            <span className="text-[10px] uppercase font-mono font-bold text-muted-foreground">
-                              {orderCurrency}
-                            </span>
+                            <div className="flex items-center gap-1.5 mt-0.5">
+                              <span className="text-[10px] uppercase font-mono font-bold text-muted-foreground">
+                                {orderCurrency}
+                              </span>
+                              {discountRateLabel && (
+                                <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold bg-[#7f1220]/10 text-[#7f1220] border border-[#7f1220]/20">
+                                  {discountRateLabel}
+                                </span>
+                              )}
+                            </div>
+                            {orderDiscountSavings > 0 && (
+                              <span className="text-[10px] text-[#7f1220] font-medium">
+                                -{formatPrice(orderDiscountSavings, orderCurrency, orderLocale)}
+                              </span>
+                            )}
                           </div>
                         </td>
 
@@ -327,9 +347,10 @@ export default function AdminConsultationsPage() {
                                   </span>
                                 </div>
                                 
-                                {Array.isArray(inquiry.items) && inquiry.items.map((item, idx) => {
+                                {itemsList.map((item, idx) => {
                                   const itemUnitPrice = item.unitPriceSnapshot || item.price || 0;
                                   const itemCurrency = item.currency || orderCurrency;
+                                  const hasItemDiscount = item.discountPercentSnapshot > 0 && item.originalUnitPriceSnapshot;
                                   return (
                                     <div key={idx} className="flex gap-3 items-center bg-white p-3 rounded-xl border border-border/50 shadow-xs">
                                       <div className="h-10 w-10 rounded bg-secondary/30 overflow-hidden shrink-0">
@@ -337,14 +358,39 @@ export default function AdminConsultationsPage() {
                                       </div>
                                       <div className="flex-grow min-w-0">
                                         <p className="text-sm font-medium truncate text-foreground">{item.productNameSnapshot || item.name}</p>
-                                        <p className="text-[10px] text-muted-foreground uppercase">{item.brand} | Qty: {item.quantity}</p>
+                                        <p className="text-[10px] text-muted-foreground uppercase">
+                                          {item.brand} | Qty: {item.quantity}
+                                          {hasItemDiscount && (
+                                            <span className="ml-1.5 font-bold text-[#7f1220]">(-{item.discountPercentSnapshot}%)</span>
+                                          )}
+                                        </p>
                                       </div>
-                                      <div className="text-sm font-serif font-semibold shrink-0 text-foreground">
-                                        {formatPrice(itemUnitPrice * item.quantity, itemCurrency, orderLocale)}
+                                      <div className="text-right shrink-0">
+                                        <div className="text-sm font-serif font-semibold text-foreground">
+                                          {formatPrice(itemUnitPrice * item.quantity, itemCurrency, orderLocale)}
+                                        </div>
+                                        {hasItemDiscount && (
+                                          <div className="text-[11px] text-muted-foreground line-through">
+                                            {formatPrice(item.originalUnitPriceSnapshot * item.quantity, itemCurrency, orderLocale)}
+                                          </div>
+                                        )}
                                       </div>
                                     </div>
                                   );
                                 })}
+
+                                {orderDiscountSavings > 0 && (
+                                  <div className="pt-2 border-t border-border/60 space-y-1 text-xs">
+                                    <div className="flex justify-between text-muted-foreground">
+                                      <span>Original Subtotal:</span>
+                                      <span className="line-through">{formatPrice(originalOrderTotal, orderCurrency, orderLocale)}</span>
+                                    </div>
+                                    <div className="flex justify-between font-medium text-[#7f1220]">
+                                      <span>Discount Applied ({discountRateLabel}):</span>
+                                      <span>-{formatPrice(orderDiscountSavings, orderCurrency, orderLocale)}</span>
+                                    </div>
+                                  </div>
+                                )}
 
                                 <div className="pt-2 border-t border-border flex justify-between items-baseline">
                                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Order Total:</span>

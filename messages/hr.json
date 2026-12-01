@@ -344,7 +344,8 @@
     "privacy": "Pravila Privatnosti",
     "terms": "Uvjeti Poslovanja",
     "returns": "Dostava i Povrati",
-    "rights": "Sva prava pridržana."
+    "rights": "Sva prava pridržana.",
+    "brandOwner": "Mura Homes je robna marka tvrtke UAB Asversa"
   },
   "seo": {
     "notFoundTitle": "Stranica nije pronađena | MuraHomes",
@@ -611,5 +612,14 @@
       "downloadInvoice": "Preuzmi račun",
       "questionsNote": "Ako imate bilo kakvih pitanja, kontaktirajte nas na info@mura-homes.com"
     }
+  },
+  "holiday": {
+    "bannerTitle": "BLAGDANSKO SNIŽENJE",
+    "bannerText": "-30% na sve — Popust automatski uračunat",
+    "bannerCta": "KUPI ODMAH",
+    "badge": "-30%",
+    "discountLabel": "Blagdanski popust (-30%)",
+    "saveAmount": "Ušteda {amount}",
+    "closeBanner": "Zatvori obavijest"
   }
 }

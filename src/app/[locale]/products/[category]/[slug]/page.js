@@ -11,6 +11,7 @@ import ProductPrice from '@/components/ProductPrice/ProductPrice';
 import { getLocalizedProduct, findProductByLocalizedSlug, getLocalizedProductCard, getCategoryProductCards } from '@/lib/translations/translation-service';
 import { getMessages, getMessage } from '@/i18n/get-messages';
 import { generateProductSchema, generateBreadcrumbSchema } from '@/lib/seo/schema';
+import { applyHolidayDiscount } from '@/lib/discounts/holiday-discount';
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE } from '@/i18n/config';
 import { Shield, Truck, Wrench, Clock, RotateCcw, ShieldCheck } from 'lucide-react';
 import {
@@ -132,7 +133,7 @@ export default async function LocalizedProductPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <PixelTracker name="ViewContent" data={{ content_ids: [product.id], content_name: product.name, content_category: product.category, value: product.price, currency: 'EUR' }} />
+      <PixelTracker name="ViewContent" data={{ content_ids: [product.id], content_name: product.name, content_category: product.category, value: applyHolidayDiscount(product.price, 'EUR').price, currency: 'EUR' }} />
 
       <div className="container mx-auto px-4 lg:px-8 pt-16 sm:pt-24 pb-28 sm:pb-24">
         {/* Breadcrumb Navigation */}

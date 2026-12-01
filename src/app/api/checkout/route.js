@@ -2,9 +2,10 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import nodemailer from 'nodemailer';
 import prisma from '@/lib/prisma';
-import { formatPrice, resolveProductPrice } from '@/lib/currency/currency-service';
+import { CURRENCY_METADATA, formatPrice, resolveProductPrice } from '@/lib/currency/currency-service';
+import { MARKETS } from '@/lib/markets/config';
 import { getMessages, getMessage } from '@/i18n/get-messages';
-import { signToken, setAuthCookie } from '@/lib/auth';
+import { getSession, signToken, setAuthCookie } from '@/lib/auth';
 
 export async function POST(request) {
   try {
@@ -26,14 +27,33 @@ export async function POST(request) {
       currency = 'EUR',
     } = body;
 
-    const finalMarket = country || marketCode || market || 'ES';
+    const normalizedCurrency = String(currency || 'EUR').toUpperCase();
+    if (!CURRENCY_METADATA[normalizedCurrency]) {
+      return NextResponse.json({ error: 'Unsupported currency' }, { status: 400 });
+    }
 
-    if (!cart || cart.length === 0) {
+    const finalMarket = country || marketCode || market || 'ES';
+    const pricingMarket = marketCode && MARKETS[marketCode] ? marketCode : (MARKETS[finalMarket] ? finalMarket : 'ES');
+
+    if (!Array.isArray(cart) || cart.length === 0) {
       return NextResponse.json({ error: 'Cart is empty' }, { status: 400 });
     }
     if (!email || !address || !state || !pinCode) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
+
+    // Validate every cart item ID & quantity before any DB/user mutation
+    const objectIdRegex = /^[0-9a-fA-F]{24}$/;
+    for (const item of cart) {
+      if (!item || typeof item.id !== 'string' || !objectIdRegex.test(item.id)) {
+        return NextResponse.json({ error: 'Invalid product in cart' }, { status: 400 });
+      }
+      if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100) {
+        return NextResponse.json({ error: 'Invalid item quantity' }, { status: 400 });
+      }
+    }
+
+    const session = await getSession();
 
     // Create user account or verify existing
     const existingUser = await prisma.user.findUnique({ where: { email } });
@@ -56,50 +76,70 @@ export async function POST(request) {
           phone: phone || null,
           role: 'USER',
           preferredLocale: locale,
-          preferredCurrency: currency,
+          preferredCurrency: normalizedCurrency,
         },
       });
       accountCreated = true;
       userIdForToken = newUser.id;
-    } else if (password) {
-      if (existingUser.password) {
-        const valid = await bcrypt.compare(password, existingUser.password);
-        if (!valid) {
-          return NextResponse.json({ error: 'Contraseña incorrecta. Por favor, intenta de nuevo.' }, { status: 401 });
+    } else {
+      const isAuthenticatedOwner =
+        session && (session.email === existingUser.email || session.userId === existingUser.id);
+      if (!isAuthenticatedOwner) {
+        if (!password) {
+          return NextResponse.json(
+            { error: 'Por favor, inicia sesión o introduce tu contraseña para continuar.' },
+            { status: 401 }
+          );
+        }
+        if (existingUser.password) {
+          const valid = await bcrypt.compare(password, existingUser.password);
+          if (!valid) {
+            return NextResponse.json({ error: 'Contraseña incorrecta. Por favor, intenta de nuevo.' }, { status: 401 });
+          }
         }
       }
     }
 
     // Build immutable historical snapshot for transaction preservation
-    const objectIdRegex = /^[0-9a-fA-F]{24}$/;
-    const validProductIds = cart.map(item => item.id).filter(id => objectIdRegex.test(id));
+    const validProductIds = [...new Set(cart.map(item => item.id))];
     const dbProducts = await prisma.product.findMany({
-      where: { id: { in: validProductIds } },
-      select: { id: true, name: true, price: true, marketPrices: true, translations: true }
+      where: { id: { in: validProductIds }, status: 'active' },
+      select: { id: true, name: true, brand: true, category: true, price: true, marketPrices: true, translations: true }
     });
     const productMap = {};
     dbProducts.forEach(p => productMap[p.id] = p);
 
+    for (const item of cart) {
+      if (!productMap[item.id]) {
+        return NextResponse.json({ error: 'One or more products are unavailable' }, { status: 400 });
+      }
+    }
+
     const snapshotItems = cart.map((item) => {
       const dbProd = productMap[item.id];
-      const translatedName = dbProd?.translations?.[locale]?.name || dbProd?.name || item.name;
-      
-      const resolved = resolveProductPrice(dbProd, finalMarket, currency);
+      const translatedName = dbProd.translations?.[locale]?.name || dbProd.name;
+
+      const resolved = resolveProductPrice(dbProd, pricingMarket, normalizedCurrency);
 
       return {
-        productId: item.id,
+        productId: dbProd.id,
         productNameSnapshot: translatedName,
         unitPriceSnapshot: resolved.price,
+        originalUnitPriceSnapshot: resolved.originalPrice,
+        discountPercentSnapshot: resolved.discountPercent,
         quantity: item.quantity,
-        brand: item.brand,
-        category: item.category,
-        currency: currency,
+        brand: dbProd.brand,
+        category: dbProd.category,
+        currency: normalizedCurrency,
         locale: locale,
         market: finalMarket,
       };
     });
 
     const computedTotal = snapshotItems.reduce((sum, item) => sum + item.unitPriceSnapshot * item.quantity, 0);
+    if (!Number.isFinite(computedTotal) || computedTotal <= 0) {
+      return NextResponse.json({ error: 'Invalid order total' }, { status: 400 });
+    }
 
     const savedInquiry = await prisma.consultation.create({
       data: {
@@ -112,7 +152,7 @@ export async function POST(request) {
         pinCode,
         totalPrice: computedTotal,
         items: snapshotItems,
-        currency: currency,
+        currency: normalizedCurrency,
         locale: locale,
         market: finalMarket,
         status: 'pending',
@@ -134,7 +174,7 @@ export async function POST(request) {
       auth: { user: process.env.EMAIL_USER, pass: emailPass },
     });
 
-    const formattedTotal = formatPrice(computedTotal, currency, locale);
+    const formattedTotal = formatPrice(computedTotal, normalizedCurrency, locale);
 
     const messages = await getMessages(locale);
     const orderNum = savedInquiry.id.slice(-8).toUpperCase();
@@ -172,7 +212,10 @@ export async function POST(request) {
                     <strong style="font-size: 15px; font-weight: normal;">${item.productNameSnapshot}</strong>
                     <span style="font-size: 11px; color: #888; display: block; margin-top: 3px;">${item.brand} | ${txtQty}: ${item.quantity}</span>
                   </td>
-                  <td style="padding: 14px 0; text-align: right; font-size: 15px;">${formatPrice(item.unitPriceSnapshot * item.quantity, currency, locale)}</td>
+                  <td style="padding: 14px 0; text-align: right; font-size: 15px;">
+                    ${formatPrice(item.unitPriceSnapshot * item.quantity, normalizedCurrency, locale)}
+                    ${item.discountPercentSnapshot > 0 ? `<span style="display:block;font-size:11px;color:#999;text-decoration:line-through;">${formatPrice(item.originalUnitPriceSnapshot * item.quantity, normalizedCurrency, locale)}</span>` : ''}
+                  </td>
                 </tr>
               `).join('')}
             </tbody>

@@ -9,6 +9,7 @@ import { useMarket } from '@/context/MarketContext';
 import { event } from '@/lib/pixel';
 import { ShoppingCart, Check } from 'lucide-react';
 import { getOptimizedImageUrl } from '@/lib/image-utils';
+import { applyHolidayDiscount } from '@/lib/discounts/holiday-discount';
 
 export default function ProductActions({ product }) {
   const { addToCart } = useCart();
@@ -17,7 +18,9 @@ export default function ProductActions({ product }) {
   const [added, setAdded] = useState(false);
 
   const priceInfo = resolvePrice(product);
-  const displayPrice = priceInfo.price || product?.price || 0;
+  const displayPrice = priceInfo.price;
+  const { originalPrice, hasDiscount } = priceInfo;
+  const discountedEur = applyHolidayDiscount(product?.price, 'EUR').price;
   const mainImage = getOptimizedImageUrl(product?.images?.[0] || product?.thumbnail, 200);
 
   const handleAddToCart = () => {
@@ -29,7 +32,7 @@ export default function ProductActions({ product }) {
       content_ids: [product.id],
       content_name: product.name,
       content_category: product.category,
-      value: product.price,
+      value: discountedEur,
       currency: 'EUR',
     });
   };
@@ -81,9 +84,16 @@ export default function ProductActions({ product }) {
               <p className="font-serif text-xs font-medium text-foreground truncate leading-snug">
                 {product?.name}
               </p>
-              <p className="text-xs font-bold text-foreground mt-0.5">
-                {formatPrice(displayPrice)}
-              </p>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <p className={`text-xs font-bold ${hasDiscount ? 'text-[#8b1322]' : 'text-foreground'}`}>
+                  {formatPrice(displayPrice)}
+                </p>
+                {hasDiscount && (
+                  <span className="text-[10px] text-muted-foreground line-through">
+                    {formatPrice(originalPrice)}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 

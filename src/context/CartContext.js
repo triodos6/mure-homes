@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { event } from '@/lib/pixel';
+import { applyHolidayDiscount } from '@/lib/discounts/holiday-discount';
 
 const CartContext = createContext(undefined);
 
@@ -47,7 +48,8 @@ export function CartProvider({ children }) {
       toast.info(`${product.name} quantity updated`);
     } else {
       toast.success(`${product.name} added to cart`);
-      event('AddToCart', { content_ids: [product.id], content_name: product.name, value: product.price, currency: 'EUR' });
+      const discountedEur = applyHolidayDiscount(product.price, 'EUR').price;
+      event('AddToCart', { content_ids: [product.id], content_name: product.name, value: discountedEur, currency: 'EUR' });
     }
 
     setCart((prev) => {
@@ -86,7 +88,10 @@ export function CartProvider({ children }) {
   };
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const cartTotal = cart.reduce((sum, item) => {
+    const unitPrice = applyHolidayDiscount(item.price, 'EUR').price;
+    return sum + unitPrice * item.quantity;
+  }, 0);
 
   return (
     <CartContext.Provider value={{ cart, addToCart, removeFromCart, updateQuantity, updateStatus, clearCart, cartCount, cartTotal }}>

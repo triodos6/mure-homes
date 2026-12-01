@@ -344,7 +344,8 @@
     "privacy": "Privacybeleid",
     "terms": "Algemene Voorwaarden",
     "returns": "Levering & Retour",
-    "rights": "Alle rechten voorbehouden."
+    "rights": "Alle rechten voorbehouden.",
+    "brandOwner": "Mura Homes is een merk van UAB Asversa"
   },
   "seo": {
     "notFoundTitle": "Pagina Niet Gevonden | MuraHomes",
@@ -611,5 +612,14 @@
       "downloadInvoice": "Factuur Downloaden",
       "questionsNote": "Als u vragen heeft, neem dan contact met ons op via info@mura-homes.com"
     }
+  },
+  "holiday": {
+    "bannerTitle": "FEESTDAGEN SALE",
+    "bannerText": "30% korting op alles — Automatisch verrekend",
+    "bannerCta": "SHOP NU",
+    "badge": "-30%",
+    "discountLabel": "Feestdagkorting (-30%)",
+    "saveAmount": "Bespaar {amount}",
+    "closeBanner": "Sluit banner"
   }
 }

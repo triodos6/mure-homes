@@ -344,7 +344,8 @@
     "privacy": "Zásady Ochrany Osobných Údajov",
     "terms": "Obchodné Podmienky",
     "returns": "Doprava a Vrátenie",
-    "rights": "Všetky práva vyhradené."
+    "rights": "Všetky práva vyhradené.",
+    "brandOwner": "Mura Homes je značka spoločnosti UAB Asversa"
   },
   "seo": {
     "notFoundTitle": "Stránka nenájdená | MuraHomes",
@@ -611,5 +612,14 @@
       "downloadInvoice": "Stiahnuť Faktúru",
       "questionsNote": "Ak máte akékoľvek otázky, kontaktujte nás na info@mura-homes.com"
     }
+  },
+  "holiday": {
+    "bannerTitle": "VIANOČNÝ VÝPREDAJ",
+    "bannerText": "-30% na všetko — Zľava uplatnená automaticky",
+    "bannerCta": "KÚPIŤ TERAZ",
+    "badge": "-30%",
+    "discountLabel": "Vianočná zľava (-30%)",
+    "saveAmount": "Ušetríte {amount}",
+    "closeBanner": "Zavrieť banner"
   }
 }

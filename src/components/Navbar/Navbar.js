@@ -24,8 +24,9 @@ import logo from "@/../public/logo.png";
 import { useI18n } from '@/context/I18nContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher/LanguageSwitcher';
 import LocaleSuggestionBanner from '@/components/LocaleSuggestionBanner/LocaleSuggestionBanner';
+import HolidayBanner from '@/components/HolidayBanner/HolidayBanner';
 
-export default function Navbar({ dbRole, serverUserId, detectedCountry }) {
+export default function Navbar({ dbRole, serverUserId, detectedCountry, holidayBannerVisible = true, onDismissHolidayBanner }) {
   const { t, locale } = useI18n();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -81,6 +82,7 @@ export default function Navbar({ dbRole, serverUserId, detectedCountry }) {
   return (
     <>
       <header suppressHydrationWarning className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out ${scrolled ? 'bg-white/98 backdrop-blur-md shadow-sm border-b border-border/80' : 'bg-transparent'}`}>
+        <HolidayBanner visible={holidayBannerVisible} onDismiss={onDismissHolidayBanner} />
         <nav className="container mx-auto px-4 lg:px-8 h-20 flex items-center justify-between">
 
           <Link href={getLocalizedHref('/')} prefetch={true} className="flex items-center z-[51]">

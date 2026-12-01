@@ -344,7 +344,8 @@
     "privacy": "Privatumo Politika",
     "terms": "Taisyklės ir Sąlygos",
     "returns": "Pristatymas ir Grąžinimas",
-    "rights": "Visos teisės saugomos."
+    "rights": "Visos teisės saugomos.",
+    "brandOwner": "„Mura Homes“ yra UAB „Asversa“ prekės ženklas"
   },
   "seo": {
     "notFoundTitle": "Puslapis nerastas | MuraHomes",
@@ -611,5 +612,14 @@
       "downloadInvoice": "Atsisiųsti sąskaitą",
       "questionsNote": "Jei turite klausimų, susisiekite su mumis info@mura-homes.com"
     }
+  },
+  "holiday": {
+    "bannerTitle": "KALĖDINIS IŠPARDAVIMAS",
+    "bannerText": "-30% visai svetainei — Nuolaida pritaikoma automatiškai",
+    "bannerCta": "PIRKTI DABAR",
+    "badge": "-30%",
+    "discountLabel": "Kalėdinė nuolaida (-30%)",
+    "saveAmount": "Sutaupote {amount}",
+    "closeBanner": "Uždaryti juostą"
   }
 }

@@ -344,7 +344,8 @@
     "privacy": "Adatvédelmi Nyilatkozat",
     "terms": "Általános Szerződési Feltételek",
     "returns": "Szállítás & Visszaküldés",
-    "rights": "Minden jog fenntartva."
+    "rights": "Minden jog fenntartva.",
+    "brandOwner": "A Mura Homes az UAB Asversa márkája"
   },
   "seo": {
     "notFoundTitle": "Az oldal nem található | MuraHomes",
@@ -611,5 +612,14 @@
       "downloadInvoice": "Számla letöltése",
       "questionsNote": "Ha bármilyen kérdése van, kérjük, lépjen velünk kapcsolatba az info@mura-homes.com címen."
     }
+  },
+  "holiday": {
+    "bannerTitle": "ÜNNEPI AKCIÓ",
+    "bannerText": "-30% minden termékre — Automatikusan levonva",
+    "bannerCta": "VÁSÁRLÁS MOST",
+    "badge": "-30%",
+    "discountLabel": "Ünnepi kedvezmény (-30%)",
+    "saveAmount": "Megtakarítás: {amount}",
+    "closeBanner": "Banner bezárása"
   }
 }

@@ -344,7 +344,8 @@
     "privacy": "Privātuma Politika",
     "terms": "Lietošanas Noteikumi",
     "returns": "Piegāde un Atgriešana",
-    "rights": "Visas tiesības aizsargātas."
+    "rights": "Visas tiesības aizsargātas.",
+    "brandOwner": "Mura Homes ir UAB Asversa zīmols"
   },
   "seo": {
     "notFoundTitle": "Lapa nav atrasta | MuraHomes",
@@ -611,5 +612,14 @@
       "downloadInvoice": "Lejupielādēt rēķinu",
       "questionsNote": "Ja jums ir kādi jautājumi, lūdzu, sazinieties ar mums info@mura-homes.com"
     }
+  },
+  "holiday": {
+    "bannerTitle": "SVĒTKU IZPĀRDOŠANA",
+    "bannerText": "-30% visā veikalā — Atlaide piemērota automātiski",
+    "bannerCta": "PIRKT TAGAD",
+    "badge": "-30%",
+    "discountLabel": "Svētku atlaide (-30%)",
+    "saveAmount": "Ietaupāt {amount}",
+    "closeBanner": "Aizvērt joslu"
   }
 }

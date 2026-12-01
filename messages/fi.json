@@ -344,7 +344,8 @@
     "privacy": "Tietosuojaseloste",
     "terms": "Käyttöehdot",
     "returns": "Toimitus & Palautukset",
-    "rights": "Kaikki oikeudet pidätetään."
+    "rights": "Kaikki oikeudet pidätetään.",
+    "brandOwner": "Mura Homes on UAB Asversan tuotemerkki"
   },
   "seo": {
     "notFoundTitle": "Sivua ei löytynyt | MuraHomes",
@@ -611,5 +612,14 @@
       "downloadInvoice": "Lataa lasku",
       "questionsNote": "Jos sinulla on kysyttävää, ota meihin yhteyttä osoitteeseen info@mura-homes.com"
     }
+  },
+  "holiday": {
+    "bannerTitle": "JOULUALE",
+    "bannerText": "-30% koko valikoimasta — Alennus lasketaan automaattisesti",
+    "bannerCta": "OSTA NYT",
+    "badge": "-30%",
+    "discountLabel": "Joulualennus (-30%)",
+    "saveAmount": "Säästät {amount}",
+    "closeBanner": "Sulje banneri"
   }
 }

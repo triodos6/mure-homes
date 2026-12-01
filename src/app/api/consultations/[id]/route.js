@@ -132,7 +132,10 @@ export async function POST(request, { params }) {
                       <strong style="font-size: 14px; font-weight: normal;">${item.productNameSnapshot || item.name}</strong>
                       <span style="font-size: 11px; color: #888; display: block;">${txtQty}: ${item.quantity}</span>
                     </td>
-                    <td style="padding: 12px 0; text-align: right; font-size: 14px;">${formatPrice((item.unitPriceSnapshot || item.price) * item.quantity, currency, locale)}</td>
+                    <td style="padding: 12px 0; text-align: right; font-size: 14px;">
+                      ${formatPrice((item.unitPriceSnapshot || item.price) * item.quantity, currency, locale)}
+                      ${item.discountPercentSnapshot > 0 && item.originalUnitPriceSnapshot ? `<span style="display:block;font-size:11px;color:#999;text-decoration:line-through;">${formatPrice(item.originalUnitPriceSnapshot * item.quantity, currency, locale)}</span>` : ''}
+                    </td>
                   </tr>
                 `).join('') : ''}
               </tbody>

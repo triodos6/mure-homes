@@ -1,3 +1,5 @@
+import { applyHolidayDiscount } from '@/lib/discounts/holiday-discount';
+
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://mura-homes.com';
 
 export function generateOrganizationSchema(locale) {
@@ -37,6 +39,7 @@ export function generateWebSiteSchema(locale) {
 
 export function generateProductSchema({ product, locale, categoryName }) {
   const isAvailable = product.stock > 0;
+  const effectivePrice = applyHolidayDiscount(product.price, 'EUR').price;
   
   return {
     '@context': 'https://schema.org',
@@ -53,14 +56,14 @@ export function generateProductSchema({ product, locale, categoryName }) {
       '@type': 'Offer',
       url: `${SITE_URL}/${locale}/products/${product.category}/${product.slug}`,
       priceCurrency: 'EUR',
-      price: product.price,
+      price: effectivePrice,
       itemCondition: 'https://schema.org/NewCondition',
       availability: isAvailable ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       shippingDetails: {
         '@type': 'OfferShippingDetails',
         shippingRate: {
           '@type': 'MonetaryAmount',
-          value: product.price > 500 ? '0' : '50',
+          value: effectivePrice > 500 ? '0' : '50',
           currency: 'EUR'
         },
         shippingDestination: {

@@ -11,7 +11,15 @@ const MarketContext = createContext({
   currency: 'EUR',
   setMarketCode: () => {},
   formatPrice: (amount) => String(amount),
-  resolvePrice: (product) => ({ price: 0, currency: 'EUR', isConverted: false }),
+  resolvePrice: () => ({
+    price: 0,
+    originalPrice: 0,
+    discountPercent: 0,
+    hasDiscount: false,
+    savings: 0,
+    currency: 'EUR',
+    isConverted: false,
+  }),
 });
 
 export function MarketProvider({ children, initialMarketCode = DEFAULT_MARKET }) {

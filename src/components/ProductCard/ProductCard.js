@@ -16,7 +16,10 @@ export default function ProductCard({ product, preload = false }) {
   const [imgError, setImgError] = useState(false);
 
   const priceInfo = resolvePrice(product);
-  const displayPrice = priceInfo.price || product.price;
+  const displayPrice = priceInfo.price;
+  const originalPrice = priceInfo.originalPrice;
+  const hasDiscount = priceInfo.hasDiscount;
+  const discountPercent = priceInfo.discountPercent;
 
   const mainImage = getOptimizedImageUrl(product.images?.[0], 600);
   const hasValidImage = Boolean(mainImage) && !imgError;
@@ -66,6 +69,11 @@ export default function ProductCard({ product, preload = false }) {
             {t('products.featuredBadge')}
           </div>
         )}
+        {hasDiscount && (
+          <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-[#7f1220] text-white text-[9px] sm:text-[10px] uppercase font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 tracking-wider rounded-full z-10 shadow-sm pointer-events-none">
+            -{discountPercent}%
+          </div>
+        )}
       </Link>
 
       {/* Content section */}
@@ -81,9 +89,16 @@ export default function ProductCard({ product, preload = false }) {
           <h3 className="font-serif text-sm sm:text-base font-medium leading-snug text-foreground mb-1.5 sm:mb-2 line-clamp-2 group-hover:text-amber-600 transition-colors">
             {product.name}
           </h3>
-          <p className="text-xs sm:text-sm font-semibold tracking-wide text-foreground mt-auto">
-            {formatPrice(displayPrice)}
-          </p>
+          <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2 mt-auto">
+            <p className={`text-xs sm:text-sm font-semibold tracking-wide ${hasDiscount ? 'text-[#8b1322]' : 'text-foreground'}`}>
+              {formatPrice(displayPrice)}
+            </p>
+            {hasDiscount && (
+              <span className="text-[10px] sm:text-xs text-muted-foreground line-through">
+                {formatPrice(originalPrice)}
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-1 mt-1 sm:mt-1.5">
             <Shield size={10} className="text-emerald-700 shrink-0" />
             <span className="text-[8px] sm:text-[9px] text-emerald-700 font-semibold uppercase tracking-wider line-clamp-1">

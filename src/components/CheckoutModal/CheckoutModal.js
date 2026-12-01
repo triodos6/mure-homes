@@ -18,8 +18,13 @@ export default function CheckoutModal({ open, onClose, cart, cartTotal, onSucces
   const { t, locale, getLocalizedHref } = useI18n();
 
   const dynamicCartTotal = cart.reduce((sum, item) => {
-    const unitPrice = resolvePrice(item).price || item.price || 0;
+    const unitPrice = resolvePrice(item).price;
     return sum + (unitPrice * item.quantity);
+  }, 0);
+
+  const dynamicCartSavings = cart.reduce((sum, item) => {
+    const savings = resolvePrice(item).savings;
+    return sum + (savings * item.quantity);
   }, 0);
 
   const [form, setForm] = useState({
@@ -185,15 +190,29 @@ export default function CheckoutModal({ open, onClose, cart, cartTotal, onSucces
                 <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">{t('checkout.orderSummary') || 'Resumen del Pedido'}</h3>
                 <div className="space-y-2">
                   {cart.map((item) => {
-                    const unitPrice = resolvePrice(item).price || item.price || 0;
+                    const priceInfo = resolvePrice(item);
+                    const unitPrice = priceInfo.price;
                     return (
                       <div key={item.id} className="flex justify-between text-sm">
                         <span className="text-foreground font-medium">{getLocalizedCartItemName(item, locale)} <span className="text-muted-foreground font-normal">×{item.quantity}</span></span>
-                        <span className="font-medium">{formatPrice(unitPrice * item.quantity)}</span>
+                        <div className="text-right">
+                          <span className={`font-medium ${priceInfo.hasDiscount ? 'text-[#8b1322]' : ''}`}>{formatPrice(unitPrice * item.quantity)}</span>
+                          {priceInfo.hasDiscount && (
+                            <span className="ml-2 text-xs text-muted-foreground line-through">
+                              {formatPrice(priceInfo.originalPrice * item.quantity)}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                    )
+                    );
                   })}
                 </div>
+                {dynamicCartSavings > 0 && (
+                  <div className="mt-3 pt-3 border-t border-border/60 flex justify-between items-center text-xs font-medium text-[#7f1220]">
+                    <span>{t('holiday.discountLabel') || 'Holiday Discount (-30%)'}</span>
+                    <span>-{formatPrice(dynamicCartSavings)}</span>
+                  </div>
+                )}
                 <div className="mt-4 pt-4 border-t border-border flex justify-between items-baseline">
                   <span className="text-xs uppercase tracking-widest text-muted-foreground">{t('checkout.total') || 'Total'}</span>
                   <span className="font-serif text-xl font-medium">{formatPrice(dynamicCartTotal)}</span>

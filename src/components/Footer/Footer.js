@@ -101,8 +101,9 @@ export default function Footer() {
       </div>
 
       <div className="py-6 border-t border-white/10">
-        <div className="container mx-auto px-4 lg:px-8 flex justify-center text-center">
+        <div className="container mx-auto px-4 lg:px-8 flex flex-col items-center gap-1 text-center">
           <p className="text-xs text-white/70">© {new Date().getFullYear()} MuraHomes. {t('footer.rights')}</p>
+          <p className="text-xs text-white/60">{t('footer.brandOwner') || 'Mura Homes is a brand of UAB Asversa'}</p>
         </div>
       </div>
     </footer>

@@ -344,7 +344,8 @@
     "privacy": "Privaatsuspoliitika",
     "terms": "Kasutustingimused",
     "returns": "Tarne ja Tagastused",
-    "rights": "Kõik õigused kaitstud."
+    "rights": "Kõik õigused kaitstud.",
+    "brandOwner": "Mura Homes on UAB Asversa kaubamärk"
   },
   "seo": {
     "notFoundTitle": "Lehte ei leitud | MuraHomes",
@@ -611,5 +612,14 @@
       "downloadInvoice": "Laadi arve alla",
       "questionsNote": "Kui teil on küsimusi, võtke meiega ühendust aadressil info@mura-homes.com"
     }
+  },
+  "holiday": {
+    "bannerTitle": "PÜHADEMÜÜK",
+    "bannerText": "-30% kogu e-poes — Soodustus rakendub automaatselt",
+    "bannerCta": "OSTA KOHE",
+    "badge": "-30%",
+    "discountLabel": "Pühadesoodustus (-30%)",
+    "saveAmount": "Säästad {amount}",
+    "closeBanner": "Sulge bänner"
   }
 }

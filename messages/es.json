@@ -344,7 +344,8 @@
     "privacy": "Política de Privacidad",
     "terms": "Términos y Condiciones",
     "returns": "Envíos y Devoluciones",
-    "rights": "Todos los derechos reservados."
+    "rights": "Todos los derechos reservados.",
+    "brandOwner": "Mura Homes es una marca de UAB Asversa"
   },
   "seo": {
     "notFoundTitle": "Página no encontrada | MuraHomes",
@@ -611,5 +612,14 @@
       "downloadInvoice": "Descargar Factura",
       "questionsNote": "Si tienes alguna duda, ponte en contacto con nosotros en info@mura-homes.com"
     }
+  },
+  "holiday": {
+    "bannerTitle": "REBAJAS DE NAVIDAD",
+    "bannerText": "-30% en toda la web — Descuento aplicado automáticamente",
+    "bannerCta": "COMPRAR AHORA",
+    "badge": "-30%",
+    "discountLabel": "Descuento de Navidad (-30%)",
+    "saveAmount": "Ahorras {amount}",
+    "closeBanner": "Cerrar aviso de descuento"
   }
 }

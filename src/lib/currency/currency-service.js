@@ -4,6 +4,9 @@
  * exchange rate resolution, live conversion, and formatting.
  */
 
+import { applyHolidayDiscount } from '../discounts/holiday-discount.js';
+import { MARKETS } from '../markets/config.js';
+
 export const CURRENCY_METADATA = {
   EUR: { code: 'EUR', symbol: '€', name: 'Euro', flag: '🇪🇺', region: 'Eurozone', decimals: 2, position: 'prefix', defaultRate: 1.0 },
   GBP: { code: 'GBP', symbol: '£', name: 'British Pound', flag: '🇬🇧', region: 'United Kingdom', decimals: 2, position: 'prefix', defaultRate: 0.854 },
@@ -91,56 +94,82 @@ export function formatPrice(amount, currency = 'EUR', locale = 'es') {
  * Resolve display price for a product in a given market/currency.
  * Uses global base EUR price multiplied by global exchange rate setting.
  * Allows optional product-level market price overrides if explicitly defined.
+ * Applies active Holiday Discount uniformly across all currencies.
  *
  * @param {object} product - Product object
  * @param {string} marketCode - Market code (e.g. 'GB', 'ES', 'US')
  * @param {string} targetCurrency - Desired currency ('GBP', 'EUR', 'USD', etc.)
  * @param {object} customRates - Optional cached rates override
- * @returns {{ price: number, currency: string, isConverted: boolean }}
+ * @returns {{
+ *   price: number,
+ *   originalPrice: number,
+ *   discountPercent: number,
+ *   hasDiscount: boolean,
+ *   savings: number,
+ *   currency: string,
+ *   isConverted: boolean,
+ * }}
  */
 export function resolveProductPrice(product, marketCode = 'ES', targetCurrency = 'EUR', customRates = null) {
+  const curr = (targetCurrency || 'EUR').toUpperCase();
+
   if (!product) {
-    return { price: 0, currency: targetCurrency, isConverted: false };
+    return {
+      price: 0,
+      originalPrice: 0,
+      discountPercent: 0,
+      hasDiscount: false,
+      savings: 0,
+      currency: curr,
+      isConverted: false,
+    };
   }
 
   const basePriceEUR = Number(product.price) || 0;
-  const curr = (targetCurrency || 'EUR').toUpperCase();
 
   // 1. Check fixed commercial market price override if explicitly set by admin
+  // Only apply marketCode override when that market's native currency matches targetCurrency
   if (product.marketPrices) {
-    const fixedPrice = product.marketPrices[marketCode] ?? product.marketPrices[curr];
+    const marketNativeCurrency = MARKETS[marketCode]?.currency?.toUpperCase();
+    const fixedPrice =
+      (marketNativeCurrency === curr ? product.marketPrices[marketCode] : undefined) ??
+      product.marketPrices[curr];
     if (fixedPrice !== undefined && fixedPrice !== null && !isNaN(Number(fixedPrice)) && Number(fixedPrice) > 0) {
+      const discounted = applyHolidayDiscount(Number(fixedPrice), curr);
       return {
-        price: Number(fixedPrice),
+        ...discounted,
         currency: curr,
         isConverted: false,
       };
     }
   }
 
-  // 2. If target currency is EUR, return base EUR price
+  // 2. If target currency is EUR, return base EUR price with discount
   if (curr === 'EUR') {
+    const discounted = applyHolidayDiscount(basePriceEUR, 'EUR');
     return {
-      price: basePriceEUR,
+      ...discounted,
       currency: 'EUR',
       isConverted: false,
     };
   }
 
-  // 3. Otherwise, convert via global exchange rates
+  // 3. Otherwise, convert via global exchange rates and apply discount
   const rates = customRates || DEFAULT_EXCHANGE_RATES;
   const rate = Number(rates[curr]) || DEFAULT_EXCHANGE_RATES[curr] || 1.0;
   const meta = CURRENCY_METADATA[curr];
-  
-  let convertedPrice = basePriceEUR * rate;
+
+  let convertedOriginal = basePriceEUR * rate;
   if (meta && meta.decimals === 0) {
-    convertedPrice = Math.round(convertedPrice);
+    convertedOriginal = Math.round(convertedOriginal);
   } else {
-    convertedPrice = Math.round(convertedPrice * 100) / 100;
+    convertedOriginal = Math.round(convertedOriginal * 100) / 100;
   }
 
+  const discounted = applyHolidayDiscount(convertedOriginal, curr);
+
   return {
-    price: convertedPrice,
+    ...discounted,
     currency: curr,
     isConverted: true,
   };

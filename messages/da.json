@@ -344,7 +344,8 @@
     "privacy": "Privatlivspolitik",
     "terms": "Vilkår og Betingelser",
     "returns": "Levering & Retur",
-    "rights": "Alle rettigheder forbeholdes."
+    "rights": "Alle rettigheder forbeholdes.",
+    "brandOwner": "Mura Homes er et varemærke tilhørende UAB Asversa"
   },
   "seo": {
     "notFoundTitle": "Siden blev ikke fundet | MuraHomes",
@@ -611,5 +612,14 @@
       "downloadInvoice": "Download Faktura",
       "questionsNote": "Hvis du har spørgsmål, bedes du kontakte os på info@mura-homes.com"
     }
+  },
+  "holiday": {
+    "bannerTitle": "JULESALG",
+    "bannerText": "30% rabat på hele webshoppen — Fratrækkes automatisk",
+    "bannerCta": "KØB NU",
+    "badge": "-30%",
+    "discountLabel": "Julerabat (-30%)",
+    "saveAmount": "Spar {amount}",
+    "closeBanner": "Luk banner"
   }
 }
